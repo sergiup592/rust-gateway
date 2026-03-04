@@ -1,0 +1,31 @@
+[global]
+bind_address = "0.0.0.0"
+port = 3000
+worker_threads = 4
+global_timeout_ms = 30000
+shutdown_timeout_secs = 30
+
+[health_check]
+enabled = true
+path = "/healthz"
+check_upstreams = false
+upstream_timeout_ms = 1000
+
+[[routes]]
+path_prefix = "/api/v1"
+upstream = "http://127.0.0.1:8081"
+timeout_ms = 5000
+
+[routes.rate_limit]
+requests_per_second = 50
+burst_size = 100
+
+[routes.headers]
+add_request = { x-gateway = "rust-gateway" }
+remove_request = ["x-internal-token"]
+add_response = { x-served-by = "rust-gateway" }
+remove_response = ["server"]
+
+[[routes]]
+path_prefix = "/assets"
+upstream = "http://127.0.0.1:8082"
